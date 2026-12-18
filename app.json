@@ -1,43 +1,60 @@
 {
   "expo": {
-    "name": "subscriptions-tracker",
+    "name": "Subscriptions Tracker",
     "slug": "subscriptions-tracker",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "icon": "./assets/images/icon.png",
+    "scheme": "subscriptionstracker",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.minimalistdevelopment.subscriptionstracker"
     },
     "android": {
-      "compileSdkVersion": 33,
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
       "package": "com.minimalistdevelopment.subscriptionstracker",
-      "versionCode": 13
+      "adaptiveIcon": {
+        "backgroundColor": "#0B6E69",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B6E69",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 140
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#0FB5AE"
+        }
+      ]
+    ],
+    "experiments": {
+      "reactCompiler": true
     },
     "extra": {
       "eas": {
         "projectId": "d05652e5-a1b4-4818-b780-cc17118d52fa"
       }
     }
-  },
-  "react-native-google-mobile-ads": {
-    "android_app_id": "x",
-    "ios_app_id": "x"
   }
 }
