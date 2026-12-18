@@ -34,8 +34,12 @@ assets/source/     SVG sources of the app icon
 
 ```bash
 npm install
+npm test            # everything: unit + UI
+npm run test:unit   # Vitest — pure logic: billing, dates (incl. DST zones), money, migration,
+                    #   notification planning/scheduling, storage, i18n parity, property tests
+npm run test:ui     # Jest + Testing Library — every screen: home, add/edit form, review flow,
+                    #   renewals, insights, settings (export/restore/wipe), store, root layout
 npm run typecheck   # tsc --noEmit
-npm test            # vitest (billing, dates, migration, notification plan)
 npx expo start      # Expo Go works for everything except notification scheduling on Android → use a dev build
 npx expo run:android   # local dev build (needs JDK 17 + Android SDK)
 ```

@@ -316,7 +316,7 @@ const es: Record<Key, string> = {
   whenInDays: 'en {count} días',
 };
 
-const dictionaries: Record<string, Record<Key, string>> = { en, es };
+export const dictionaries: Record<string, Record<Key, string>> = { en, es };
 
 export function detectLocale(): { language: 'en' | 'es'; tag: string; currency: string | null } {
   try {

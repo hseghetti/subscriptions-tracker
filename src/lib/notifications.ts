@@ -33,18 +33,24 @@ export function configureNotifications(t: TFunction) {
 
 export async function hasPermission(): Promise<boolean> {
   if (!notificationsSupported) return false;
-  const p = await Notifications.getPermissionsAsync();
-  return p.granted;
+  try {
+    return (await Notifications.getPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
 }
 
-/** Asks for permission if still possible. Resolves true when notifications can be shown. */
+/** Asks for permission if still possible. Resolves true when notifications can be shown; never throws. */
 export async function requestPermission(): Promise<boolean> {
   if (!notificationsSupported) return false;
-  const current = await Notifications.getPermissionsAsync();
-  if (current.granted) return true;
-  if (!current.canAskAgain) return false;
-  const next = await Notifications.requestPermissionsAsync();
-  return next.granted;
+  try {
+    const current = await Notifications.getPermissionsAsync();
+    if (current.granted) return true;
+    if (!current.canAskAgain) return false;
+    return (await Notifications.requestPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
 }
 
 const atReminderTime = (iso: ISODate) => {

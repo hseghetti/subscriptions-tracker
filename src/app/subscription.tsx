@@ -54,17 +54,27 @@ export default function SubscriptionForm() {
     if (!notificationsSupported || settings.remindersPrompted || settings.notificationsEnabled) return;
     updateSettings({ remindersPrompted: true });
     await new Promise<void>((resolve) =>
-      Alert.alert(t('remindersAskTitle'), t('remindersAskBody'), [
-        { text: t('remindersAskNo'), style: 'cancel', onPress: () => resolve() },
-        {
-          text: t('remindersAskYes'),
-          onPress: async () => {
-            const granted = await requestPermission();
-            updateSettings({ notificationsEnabled: granted });
-            resolve();
+      Alert.alert(
+        t('remindersAskTitle'),
+        t('remindersAskBody'),
+        [
+          { text: t('remindersAskNo'), style: 'cancel', onPress: () => resolve() },
+          {
+            text: t('remindersAskYes'),
+            onPress: async () => {
+              try {
+                const granted = await requestPermission();
+                updateSettings({ notificationsEnabled: granted });
+              } finally {
+                resolve();
+              }
+            },
           },
-        },
-      ]),
+        ],
+        // Android lets the user dismiss the dialog (tap outside / Back) without pressing any button:
+        // treat that as "Not now" so saving never hangs.
+        { cancelable: true, onDismiss: () => resolve() },
+      ),
     );
   };
 
