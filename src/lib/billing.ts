@@ -1,5 +1,5 @@
 import { addDays, addMonths, diffDays, monthKey, parseISO, type ISODate } from './dates';
-import type { Category, Cycle, Subscription } from './types';
+import type { Category, Cycle, PriceChange, Subscription } from './types';
 
 export const CYCLES: Cycle[] = ['weekly', 'monthly', 'quarterly', 'semiannual', 'annual'];
 
@@ -197,3 +197,56 @@ export const parseAmount = (raw: string): number | null => {
   return Number.isFinite(n) && n > 0 && n < 1_000_000 ? round2(n) : null;
 };
 
+
+export const MAX_PRICE_HISTORY = 10;
+/** Price increases newer than this are surfaced to the user. */
+export const PRICE_ALERT_DAYS = 180;
+
+/** Returns `next` with the price change recorded when the amount differs from `prev`. */
+export function withPriceHistory(prev: Subscription | undefined, next: Subscription, now: ISODate): Subscription {
+  if (!prev || prev.amount === next.amount) return { ...next, priceHistory: next.priceHistory ?? prev?.priceHistory };
+  const change: PriceChange = { date: now, from: prev.amount, to: next.amount };
+  return { ...next, priceHistory: [...(prev.priceHistory ?? []), change].slice(-MAX_PRICE_HISTORY) };
+}
+
+export interface PriceIncrease {
+  sub: Subscription;
+  change: PriceChange;
+  /** Percentage, e.g. 20 for +20%. */
+  percent: number;
+  /** Extra money per year caused by this increase. */
+  yearlyImpact: number;
+}
+
+/** Active subscriptions whose latest change was a recent increase. */
+export function recentPriceIncreases(subs: Subscription[], now: ISODate): PriceIncrease[] {
+  const out: PriceIncrease[] = [];
+  for (const sub of subs) {
+    if (!isActive(sub) || !sub.priceHistory?.length) continue;
+    const change = sub.priceHistory[sub.priceHistory.length - 1];
+    if (change.to <= change.from || diffDays(change.date, now) > PRICE_ALERT_DAYS) continue;
+    out.push({
+      sub,
+      change,
+      percent: Math.round(((change.to - change.from) / change.from) * 100),
+      yearlyImpact: yearlyCost({ amount: change.to - change.from, cycle: sub.cycle }),
+    });
+  }
+  return out.sort((a, b) => b.yearlyImpact - a.yearlyImpact);
+}
+
+export interface BudgetStatus {
+  spent: number;
+  budget: number;
+  /** 0..1, clamped, for progress bars. */
+  ratio: number;
+  over: boolean;
+  /** Positive when under budget, negative when over. */
+  remaining: number;
+}
+
+export function budgetStatus(monthly: number, budget: number | undefined): BudgetStatus | null {
+  if (budget === undefined || !(budget > 0)) return null;
+  const spent = round2(monthly);
+  return { spent, budget, ratio: Math.min(1, spent / budget), over: spent > budget, remaining: round2(budget - spent) };
+}

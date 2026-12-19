@@ -14,6 +14,13 @@ export type Category =
 
 export type Status = 'active' | 'cancelled';
 
+/** A recorded change of the price a subscription charges. */
+export interface PriceChange {
+  date: string;
+  from: number;
+  to: number;
+}
+
 export interface Subscription {
   id: string;
   name: string;
@@ -33,6 +40,8 @@ export interface Subscription {
   lastReviewedAt?: string;
   /** Set for subscriptions migrated from v1, where only the month was known. */
   dateApprox?: boolean;
+  /** Oldest first, capped. Written automatically when the amount is edited. */
+  priceHistory?: PriceChange[];
 }
 
 export interface Settings {
@@ -43,6 +52,8 @@ export interface Settings {
   monthlyReviewReminder: boolean;
   /** The reminders permission dialog was already offered once. */
   remindersPrompted: boolean;
+  /** Optional monthly spending target in the app currency. */
+  monthlyBudget?: number;
 }
 
 export interface AppData {

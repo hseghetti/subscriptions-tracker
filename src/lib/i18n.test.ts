@@ -27,7 +27,7 @@ describe('dictionaries', () => {
   it('Spanish is actually translated (not a copy of English) for user-facing copy', () => {
     const same = Object.keys(en).filter((k) => en[k as keyof typeof en] === es[k as keyof typeof es]);
     // brand names and cognates (Total, General, Streaming, Fitness) are identical in Spanish
-    expect(same.sort()).toEqual(['appName', 'cat_streaming', 'cat_fitness', 'monthTotal', 'sectionGeneral'].sort());
+    expect(same.sort()).toEqual(['appName', 'cat_streaming', 'cat_fitness', 'monthTotal', 'sectionGeneral', 'priceUpRow'].sort());
   });
 });
 

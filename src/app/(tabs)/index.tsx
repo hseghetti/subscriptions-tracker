@@ -2,9 +2,9 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, Badge, Button, Card, EmptyState, Screen, SectionTitle, Txt } from '@/components/ui';
+import { Avatar, Badge, Bar, Button, Card, EmptyState, Screen, SectionTitle, Txt } from '@/components/ui';
 import { SubscriptionRow } from '@/components/SubscriptionRow';
-import { needsReview, nextOccurrence, sum, summary, upcoming, yearlyCost } from '@/lib/billing';
+import { budgetStatus, needsReview, nextOccurrence, recentPriceIncreases, sum, summary, upcoming, yearlyCost } from '@/lib/billing';
 import { today } from '@/lib/dates';
 import { PRESETS } from '@/lib/presets';
 import { useStore } from '@/store';
@@ -13,7 +13,7 @@ import { radius, space, useTheme } from '@/theme';
 export default function Home() {
   const th = useTheme();
   const router = useRouter();
-  const { subscriptions, t, money } = useStore();
+  const { subscriptions, settings, t, money } = useStore();
   const now = today();
 
   const data = useMemo(() => {
@@ -29,6 +29,7 @@ export default function Home() {
       weekTotal: sum(week.map((u) => u.sub.amount)),
       weekCount: week.length,
       review: needsReview(subscriptions, now),
+      increases: recentPriceIncreases(subscriptions, now),
     };
   }, [subscriptions, now]);
 
@@ -64,6 +65,8 @@ export default function Home() {
   }
 
   const { stats } = data;
+  const budget = budgetStatus(stats.monthly, settings.monthlyBudget);
+  const increasesYearly = sum(data.increases.map((i) => i.yearlyImpact));
   return (
     <Screen
       title={t('homeTitle')}
@@ -77,6 +80,16 @@ export default function Home() {
         <Text style={[styles.heroSub, { color: th.heroMuted }]}>
           {t('perMonthApprox', { monthly: money(stats.monthly), daily: money(stats.daily) })}
         </Text>
+        {budget ? (
+          <View style={{ gap: 6, marginTop: space.sm }} accessibilityLabel={t('budgetTitle')}>
+            <Bar value={budget.ratio} color={budget.over ? '#FF8A80' : th.heroText} height={6} />
+            <Text style={[styles.heroSub, { color: th.heroMuted }]}>
+              {budget.over
+                ? t('budgetOver', { amount: money(-budget.remaining) })
+                : `${t('budgetOf', { spent: money(budget.spent), budget: money(budget.budget) })} · ${t('budgetLeft', { amount: money(budget.remaining) })}`}
+            </Text>
+          </View>
+        ) : null}
         {stats.trialsCount > 0 ? (
           <View style={[styles.heroChip, { backgroundColor: th.heroChip }]}>
             <Ionicons name="warning" size={16} color={th.heroText} />
@@ -121,6 +134,23 @@ export default function Home() {
           </View>
           <Badge label={t('reviewNow')} tone="warning" />
         </Pressable>
+      ) : null}
+
+      {data.increases.length > 0 ? (
+        <Card style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+          <Ionicons name="trending-up" size={26} color={th.danger} />
+          <Txt style={{ flex: 1, fontWeight: '600', lineHeight: 22 }}>
+            {data.increases.length === 1
+              ? t('priceUpOne', {
+                  name: data.increases[0].sub.name,
+                  percent: data.increases[0].percent,
+                  from: money(data.increases[0].change.from),
+                  to: money(data.increases[0].change.to),
+                  amount: money(increasesYearly),
+                })
+              : t('priceUpMany', { count: data.increases.length, amount: money(increasesYearly) })}
+          </Txt>
+        </Card>
       ) : null}
 
       <SectionTitle>{t('upcomingRenewals')}</SectionTitle>

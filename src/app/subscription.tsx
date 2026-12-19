@@ -8,6 +8,7 @@ import { DateField } from '@/components/DateField';
 import { CATEGORIES, CYCLES, monthlyCost, parseAmount, yearlyCost } from '@/lib/billing';
 import { today } from '@/lib/dates';
 import { notificationsSupported, requestPermission } from '@/lib/notifications';
+import { formatDate } from '@/lib/money';
 import { cancelSearchUrl, PRESETS } from '@/lib/presets';
 import type { Category, Cycle, Subscription } from '@/lib/types';
 import { useStore } from '@/store';
@@ -252,6 +253,17 @@ export default function SubscriptionForm() {
             <Txt style={{ color: th.text, fontWeight: '700' }}>
               {t('costPreview', { yearly: money(yearlyCost(draft)), monthly: money(monthlyCost(draft)) })}
             </Txt>
+          </Card>
+        ) : null}
+
+        {existing?.priceHistory?.length ? (
+          <Card style={{ gap: space.sm }}>
+            <Txt variant="label">{t('priceHistoryTitle')}</Txt>
+            {[...existing.priceHistory].reverse().map((c) => (
+              <Txt key={`${c.date}-${c.to}`} variant="small" color={th.text}>
+                {`${formatDate(c.date, locale)}: ${money(c.from)} → ${money(c.to)}`}
+              </Txt>
+            ))}
           </Card>
         ) : null}
 

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { detectLocale, makeT, type TFunction } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 import { today } from '@/lib/dates';
+import { withPriceHistory } from '@/lib/billing';
 import type { AppData, Settings, Subscription } from '@/lib/types';
 import { defaultSettings, loadData, saveData, wipeData } from './storage';
 
@@ -60,7 +61,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       language: loc.language,
       money: (v, compact) => formatMoney(v, data.settings.currency, loc.tag, compact),
       upsert: (sub) =>
-        patchSubs((subs) => (subs.some((s) => s.id === sub.id) ? subs.map((s) => (s.id === sub.id ? sub : s)) : [...subs, sub])),
+        patchSubs((subs) => (subs.some((s) => s.id === sub.id)
+          ? subs.map((s) => (s.id === sub.id ? withPriceHistory(s, sub, today()) : s))
+          : [...subs, sub])),
       remove: (id) => patchSubs((subs) => subs.filter((s) => s.id !== id)),
       markCancelled: (id) =>
         patchSubs((subs) => subs.map((s) => (s.id === id ? { ...s, status: 'cancelled', cancelledAt: today() } : s))),

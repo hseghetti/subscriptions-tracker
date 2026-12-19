@@ -160,6 +160,22 @@ const en = {
   whenToday: 'today',
   whenTomorrow: 'tomorrow',
   whenInDays: 'in {count} days',
+  // Budget, price increases, sharing
+  budgetTitle: 'Monthly budget',
+  budgetHint: 'Optional. Shows how close you are to your limit.',
+  budgetPlaceholder: 'No budget',
+  budgetOf: '{spent} of {budget} a month',
+  budgetOver: '{amount} over your budget',
+  budgetLeft: '{amount} left',
+  priceUpTitle: 'Price increases',
+  priceUpOne: '{name} went up {percent}% ({from} → {to}). That is {amount} more a year.',
+  priceUpMany: '{count} subscriptions raised their price. Together that is {amount} more a year.',
+  priceUpRow: '{name}: {from} → {to} (+{percent}%)',
+  priceHistoryTitle: 'Price history',
+  shareSummary: 'Share my summary',
+  shareText: 'I pay {yearly} a year ({monthly} a month) in subscriptions. The priciest is {name}.',
+  shareSavedText: ' I already cancelled {saved} a year of them.',
+  shareTip: ' How much are you losing?',
 } as const;
 
 type Key = keyof typeof en;
@@ -314,6 +330,22 @@ const es: Record<Key, string> = {
   whenToday: 'hoy',
   whenTomorrow: 'mañana',
   whenInDays: 'en {count} días',
+
+  budgetTitle: 'Presupuesto mensual',
+  budgetHint: 'Opcional. Te muestra cuánto te falta para tu límite.',
+  budgetPlaceholder: 'Sin presupuesto',
+  budgetOf: '{spent} de {budget} al mes',
+  budgetOver: '{amount} por encima de tu presupuesto',
+  budgetLeft: 'Te quedan {amount}',
+  priceUpTitle: 'Subidas de precio',
+  priceUpOne: '{name} subió un {percent}% ({from} → {to}). Son {amount} más al año.',
+  priceUpMany: '{count} suscripciones subieron de precio. En total son {amount} más al año.',
+  priceUpRow: '{name}: {from} → {to} (+{percent}%)',
+  priceHistoryTitle: 'Historial de precio',
+  shareSummary: 'Compartir mi resumen',
+  shareText: 'Pago {yearly} al año ({monthly} al mes) en suscripciones. La más cara es {name}.',
+  shareSavedText: ' Ya cancelé {saved} al año.',
+  shareTip: ' ¿Cuánto pierdes tú?',
 };
 
 export const dictionaries: Record<string, Record<Key, string>> = { en, es };

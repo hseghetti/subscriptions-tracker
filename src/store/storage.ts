@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { today, isValidISO } from '@/lib/dates';
 import { migrateV1 } from '@/lib/migrate';
-import { CATEGORIES, CYCLES } from '@/lib/billing';
-import type { AppData, Settings, Subscription } from '@/lib/types';
+import { CATEGORIES, CYCLES, MAX_PRICE_HISTORY } from '@/lib/billing';
+import type { AppData, PriceChange, Settings, Subscription } from '@/lib/types';
 
 const KEY_V2 = 'subscriptions-tracker:v2';
 const KEY_V1 = 'subscriptions';
@@ -14,6 +14,15 @@ export const defaultSettings = (currency: string): Settings => ({
   monthlyReviewReminder: true,
   remindersPrompted: false,
 });
+
+function sanitizeHistory(raw: any): PriceChange[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const ok = raw
+    .filter((c) => c && isValidISO(c.date) && Number(c.from) > 0 && Number(c.to) > 0 && Number(c.from) !== Number(c.to))
+    .map((c) => ({ date: c.date as string, from: Number(c.from), to: Number(c.to) }))
+    .slice(-MAX_PRICE_HISTORY);
+  return ok.length ? ok : undefined;
+}
 
 function sanitizeSubscription(raw: any): Subscription | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -35,6 +44,7 @@ function sanitizeSubscription(raw: any): Subscription | null {
     createdAt: isValidISO(raw.createdAt) ? raw.createdAt : today(),
     lastReviewedAt: isValidISO(raw.lastReviewedAt) ? raw.lastReviewedAt : undefined,
     dateApprox: !!raw.dateApprox || undefined,
+    priceHistory: sanitizeHistory(raw.priceHistory),
   };
 }
 
@@ -55,6 +65,7 @@ export function sanitizeData(raw: any, fallbackCurrency: string): AppData | null
       reminderDays: [0, 1, 3, 7].includes(s.reminderDays) ? s.reminderDays : defaults.reminderDays,
       monthlyReviewReminder: typeof s.monthlyReviewReminder === 'boolean' ? s.monthlyReviewReminder : defaults.monthlyReviewReminder,
       remindersPrompted: typeof s.remindersPrompted === 'boolean' ? s.remindersPrompted : defaults.remindersPrompted,
+      monthlyBudget: Number(s.monthlyBudget) > 0 && Number(s.monthlyBudget) < 1_000_000 ? Number(s.monthlyBudget) : undefined,
     },
   };
 }

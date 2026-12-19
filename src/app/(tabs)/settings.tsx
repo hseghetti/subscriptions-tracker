@@ -1,5 +1,5 @@
-import React from 'react';
-import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
@@ -7,6 +7,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, Chip, Screen, SectionTitle, Txt } from '@/components/ui';
+import { parseAmount } from '@/lib/billing';
 import { toBackupJson, toCsv } from '@/lib/exporters';
 import { hasPermission, notificationsSupported, requestPermission } from '@/lib/notifications';
 import { sanitizeData } from '@/store/storage';
@@ -17,6 +18,14 @@ export default function Settings() {
   const th = useTheme();
   const router = useRouter();
   const { settings, subscriptions, t, updateSettings, replaceAll, wipe } = useStore();
+
+  const [budgetText, setBudgetText] = useState(settings.monthlyBudget ? String(settings.monthlyBudget) : '');
+  const changeBudget = (text: string) => {
+    setBudgetText(text);
+    if (text.trim() === '') return updateSettings({ monthlyBudget: undefined });
+    const n = parseAmount(text);
+    if (n !== null) updateSettings({ monthlyBudget: n });
+  };
 
   const toggleReminders = async (on: boolean) => {
     if (!on) return updateSettings({ notificationsEnabled: false });
@@ -110,6 +119,26 @@ export default function Settings() {
       <SectionTitle>{t('sectionGeneral')}</SectionTitle>
       <Card style={{ padding: 0 }}>
         <MenuRow icon="cash" label={t('currency')} value={settings.currency} onPress={() => router.push('/currency')} />
+        <Divider />
+        <View style={styles.menu}>
+          <View style={[styles.menuIcon, { backgroundColor: th.accentSoft }]}>
+            <Ionicons name="speedometer" size={18} color={th.accent} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt style={{ fontWeight: '600' }}>{t('budgetTitle')}</Txt>
+            <Txt variant="small">{t('budgetHint')}</Txt>
+          </View>
+          <TextInput
+            value={budgetText}
+            onChangeText={changeBudget}
+            placeholder={t('budgetPlaceholder')}
+            placeholderTextColor={th.textMuted}
+            keyboardType="decimal-pad"
+            maxLength={10}
+            accessibilityLabel={t('budgetTitle')}
+            style={{ minWidth: 96, textAlign: 'right', fontSize: 16, fontWeight: '700', color: th.text, paddingVertical: 8 }}
+          />
+        </View>
       </Card>
 
       <SectionTitle>{t('sectionData')}</SectionTitle>

@@ -1,15 +1,21 @@
 import React, { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Avatar, Bar, Card, EmptyState, Screen, SectionTitle, Txt } from '@/components/ui';
-import { byCategory, payingSubscriptions, summary, yearlyCost } from '@/lib/billing';
+import { Avatar, Bar, Button, Card, EmptyState, Screen, SectionTitle, Txt } from '@/components/ui';
+import { byCategory, payingSubscriptions, recentPriceIncreases, summary, yearlyCost } from '@/lib/billing';
 import { today } from '@/lib/dates';
+import { buildShareText } from '@/lib/share';
 import { useStore } from '@/store';
 import { CATEGORY_COLOR, CATEGORY_ICON, space, useTheme } from '@/theme';
 
 export default function Insights() {
   const th = useTheme();
   const { subscriptions, t, money } = useStore();
+  const increases = useMemo(() => recentPriceIncreases(subscriptions, today()), [subscriptions]);
+  const share = () => {
+    const message = buildShareText(subscriptions, today(), t, money);
+    if (message) Share.share({ message }).catch(() => {});
+  };
   const now = today();
 
   const d = useMemo(() => {
@@ -39,6 +45,22 @@ export default function Insights() {
           text={t('insightBiggest', { name: biggest.name, amount: money(yearlyCost(biggest), true) })}
         />
       </Card>
+
+      {increases.length > 0 ? (
+        <>
+          <SectionTitle>{t('priceUpTitle')}</SectionTitle>
+          <Card style={{ gap: space.md }}>
+            {increases.map((i) => (
+              <View key={i.sub.id} style={styles.row}>
+                <Ionicons name="trending-up" size={18} color={th.danger} />
+                <Txt style={{ flex: 1, fontWeight: '600' }}>
+                  {t('priceUpRow', { name: i.sub.name, from: money(i.change.from), to: money(i.change.to), percent: i.percent })}
+                </Txt>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
 
       <SectionTitle>{t('byCategory')}</SectionTitle>
       <Card style={{ gap: space.lg }}>
@@ -72,6 +94,8 @@ export default function Insights() {
           </View>
         ))}
       </Card>
+
+      <Button label={t('shareSummary')} icon="share-social" kind="secondary" onPress={share} />
     </Screen>
   );
 }
